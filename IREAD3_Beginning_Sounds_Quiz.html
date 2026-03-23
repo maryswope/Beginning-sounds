@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IREAD-3 Beginning Sounds Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #fff8f0;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  /* ── TEACHER INSTRUCTIONS PANEL ── */
+  .teacher-panel {
+    max-width: 700px;
+    margin: 0 auto 22px;
+    background: #eaf6ff;
+    border: 2px solid #4a90d9;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .teacher-header {
+    background: #4a90d9;
+    color: white;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .teacher-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+  }
+  .teacher-header span { font-size: 1.2rem; }
+  .teacher-body {
+    padding: 16px 20px;
+    display: none;
+  }
+  .teacher-body.open { display: block; }
+  .teacher-body h3 {
+    font-size: 0.9rem;
+    color: #2a6099;
+    margin: 12px 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .teacher-body p, .teacher-body li {
+    font-size: 0.88rem;
+    color: #333;
+    line-height: 1.6;
+  }
+  .teacher-body ul { padding-left: 18px; margin-top: 4px; }
+  .teacher-body .standard-box {
+    background: white;
+    border-left: 4px solid #4a90d9;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #444;
+    line-height: 1.6;
+  }
+  .blend-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .blend-tag {
+    background: #d0eaff;
+    color: #1a5a8a;
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  /* ── QUIZ STYLES ── */
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    text-align: center;
+    font-size: 2rem;
+    color: #d94f00;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+  .btn-primary { background: #ff6b35; color: white; }
+  .btn-secondary { background: #4a90d9; color: white; }
+  .btn-gray { background: #bbb; color: white; }
+
+  .quiz-card {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 600px;
+    margin: 0 auto 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    border: 3px solid #ffe0cc;
+  }
+
+  .progress-bar-wrap {
+    background: #eee;
+    border-radius: 50px;
+    height: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b35, #ffa07a);
+    border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+
+  .question-label {
+    font-size: 0.82rem;
+    color: #999;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .target-word-box {
+    background: #fff3e6;
+    border: 2px dashed #ff6b35;
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .target-prompt { font-size: 0.95rem; color: #555; margin-bottom: 4px; }
+  .target-word {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem;
+    color: #d94f00;
+    letter-spacing: 2px;
+  }
+  .target-sound { font-size: 0.85rem; color: #888; margin-top: 2px; }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .choice-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    padding: 16px 10px;
+    border-radius: 14px;
+    border: 3px solid #e0e0e0;
+    background: #fafafa;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #333;
+    letter-spacing: 1px;
+    text-align: center;
+    position: relative;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: #4a90d9;
+    background: #eaf3fb;
+    transform: scale(1.03);
+  }
+  .choice-label {
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    font-size: 0.75rem;
+    color: #aaa;
+  }
+  .choice-btn.correct { background: #d4f5e2; border-color: #3cb371; color: #1a7a3f; }
+  .choice-btn.wrong   { background: #fde8e8; border-color: #e05252; color: #a33; }
+  .choice-btn:disabled { cursor: default; }
+
+  .feedback {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    min-height: 28px;
+    margin-bottom: 12px;
+    color: #333;
+  }
+  .feedback.correct { color: #3cb371; }
+  .feedback.wrong   { color: #e05252; }
+
+  .score-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 600px;
+    margin: 0 auto 12px;
+    background: white;
+    border-radius: 14px;
+    padding: 12px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border: 2px solid #ffe0cc;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .score-item { text-align: center; }
+  .score-num { font-family: 'Fredoka One', cursive; font-size: 1.6rem; color: #d94f00; }
+  .score-label { font-size: 0.75rem; color: #999; font-weight: 700; text-transform: uppercase; }
+
+  .result-screen {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    padding: 36px 24px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    border: 3px solid #ffe0cc;
+  }
+  .result-emoji  { font-size: 4rem; margin-bottom: 12px; }
+  .result-title  { font-family: 'Fredoka One', cursive; font-size: 2rem; color: #d94f00; margin-bottom: 8px; }
+  .result-score  { font-size: 1.2rem; color: #555; margin-bottom: 20px; }
+
+  .hint-box {
+    background: #f0f7ff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    color: #4a90d9;
+    margin-bottom: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  select {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 2px solid #ffa07a;
+    background: white;
+    color: #333;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .footer {
+    text-align: center;
+    color: #bbb;
+    font-size: 0.75rem;
+    margin-top: 24px;
+    padding-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TEACHER INSTRUCTIONS (click to expand)
+     ══════════════════════════════════════ -->
+<div class="teacher-panel">
+  <div class="teacher-header" onclick="toggleInstructions()">
+    <h2>📋 Teacher Instructions &amp; Standards Alignment</h2>
+    <span id="toggleArrow">▼ Show</span>
+  </div>
+  <div class="teacher-body" id="teacherBody">
+
+    <h3>📌 Purpose</h3>
+    <p>This quiz is designed for <strong>3rd grade students who did not pass IREAD-3</strong>. It gives targeted practice identifying beginning consonant blends and digraphs — a key phonics decoding skill tested on IREAD-3.</p>
+
+    <h3>📐 Indiana Academic Standard Addressed</h3>
+    <div class="standard-box">
+      <strong>RF.3.3.a</strong> — Use letter-sound knowledge of single consonants (hard and soft sounds), short and long vowels, consonant blends and digraphs, vowel teams (e.g., <em>ai</em>) and digraphs, and r-controlled vowels to decode phonetically regular words (e.g., <em>cat, go, black, boat, her</em>), independent of context.
+    </div>
+
+    <h3>🎤 How to Use This Quiz</h3>
+    <ul>
+      <li>Display on a projector, smartboard, or individual student devices.</li>
+      <li>For whole-group use: <strong>say the target word aloud</strong>, then read each answer choice aloud before students respond.</li>
+      <li>For independent use: students can work through questions at their own pace.</li>
+      <li>Use <strong>Practice mode (10 Q)</strong> for a quick warm-up or exit ticket.</li>
+      <li>Use <strong>Full Quiz</strong> for a longer intervention or assessment session.</li>
+      <li>Click <strong>🔄 Start Over</strong> to get a freshly shuffled set of questions.</li>
+    </ul>
+
+    <h3>🔤 Beginning Blends &amp; Sounds Covered</h3>
+    <div class="blend-grid">
+      <span class="blend-tag">bl-</span><span class="blend-tag">br-</span>
+      <span class="blend-tag">cl-</span><span class="blend-tag">cr-</span>
+      <span class="blend-tag">dr-</span><span class="blend-tag">fl-</span>
+      <span class="blend-tag">fr-</span><span class="blend-tag">gl-</span>
+      <span class="blend-tag">gr-</span><span class="blend-tag">pl-</span>
+      <span class="blend-tag">pr-</span><span class="blend-tag">sk-</span>
+      <span class="blend-tag">sl-</span><span class="blend-tag">sm-</span>
+      <span class="blend-tag">sn-</span><span class="blend-tag">sp-</span>
+      <span class="blend-tag">st-</span><span class="blend-tag">sw-</span>
+      <span class="blend-tag">tr-</span><span class="blend-tag">tw-</span>
+    </div>
+
+    <h3>💡 Tips</h3>
+    <ul>
+      <li>Encourage students to <em>say the word quietly to themselves</em> and feel where their mouth starts.</li>
+      <li>If a student struggles, have them tap or clap the beginning blend sound.</li>
+      <li>Celebrate correct answers — the quiz gives instant positive feedback!</li>
+      <li>This file works offline — no internet needed after the page loads the first time (fonts may vary without internet).</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     QUIZ
+     ══════════════════════════════════════ -->
+<h1>🐸 Beginning Sounds Quiz</h1>
+<p class="subtitle">IREAD-3 Phonics Practice &bull; Consonant Blends &amp; More</p>
+
+<div class="score-area">
+  <div class="score-item">
+    <div class="score-num" id="scoreCorrect">0</div>
+    <div class="score-label">Correct ✅</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num" id="scoreWrong">0</div>
+    <div class="score-label">Missed ❌</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num" id="scoreLeft">—</div>
+    <div class="score-label">Remaining</div>
+  </div>
+  <div>
+    <select id="modeSelect" onchange="resetQuiz()">
+      <option value="10">Practice (10 Q)</option>
+      <option value="20">Medium (20 Q)</option>
+      <option value="all">Full Quiz (All)</option>
+    </select>
+  </div>
+</div>
+
+<div id="quizArea">
+  <div class="quiz-card" id="quizCard">
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="question-label" id="qLabel">Question 1</div>
+
+    <div class="target-word-box">
+      <div class="target-prompt">Find the word with the same <strong>beginning sound</strong> as:</div>
+      <div class="target-word" id="targetWord">FROG</div>
+      <div class="target-sound" id="targetSound">Beginning blend: fr-</div>
+    </div>
+
+    <div class="hint-box">🎤 Teacher says the word out loud, then reads the choices!</div>
+
+    <div class="choices" id="choicesArea"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div style="text-align:center">
+      <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; max-width:600px; margin:0 auto;">
+  <button class="btn btn-gray" onclick="resetQuiz()">🔄 Start Over</button>
+</div>
+
+<div class="footer">IREAD-3 Intervention Tool &bull; Beginning Sounds &bull; Grade 3</div>
+
+<script>
+function toggleInstructions() {
+  const body = document.getElementById('teacherBody');
+  const arrow = document.getElementById('toggleArrow');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲ Hide' : '▼ Show';
+}
+
+const allWords = [
+  {w:"GRASS",blend:"gr"},{w:"BLUE",blend:"bl"},{w:"TRAIN",blend:"tr"},
+  {w:"STAR",blend:"st"},{w:"CLOUD",blend:"cl"},{w:"FROG",blend:"fr"},
+  {w:"PLATE",blend:"pl"},{w:"SMILE",blend:"sm"},{w:"BREAD",blend:"br"},
+  {w:"SMALL",blend:"sm"},{w:"DRINK",blend:"dr"},{w:"FLAG",blend:"fl"},
+  {w:"GRAPE",blend:"gr"},{w:"PLANE",blend:"pl"},{w:"SWEET",blend:"sw"},
+  {w:"TRUCK",blend:"tr"},{w:"CLOCK",blend:"cl"},{w:"BRUSH",blend:"br"},
+  {w:"SLED",blend:"sl"},{w:"GREEN",blend:"gr"},{w:"SPOON",blend:"sp"},
+  {w:"BROWN",blend:"br"},{w:"CRAB",blend:"cr"},{w:"FLY",blend:"fl"},
+  {w:"GLUE",blend:"gl"},{w:"PRIZE",blend:"pr"},{w:"SKATE",blend:"sk"},
+  {w:"TRIP",blend:"tr"},{w:"BLOCK",blend:"bl"},{w:"CREAM",blend:"cr"},
+  {w:"DRESS",blend:"dr"},{w:"FRUIT",blend:"fr"},{w:"GLASS",blend:"gl"},
+  {w:"PLUG",blend:"pl"},{w:"SNAKE",blend:"sn"},{w:"TREE",blend:"tr"},
+  {w:"CLAP",blend:"cl"},{w:"BRIGHT",blend:"br"},{w:"SLIDE",blend:"sl"},
+  {w:"GROW",blend:"gr"},{w:"SPACE",blend:"sp"},{w:"BRICK",blend:"br"},
+  {w:"CROWN",blend:"cr"},{w:"FLAME",blend:"fl"},{w:"GLOBE",blend:"gl"},
+  {w:"PRINT",blend:"pr"},{w:"SLEEP",blend:"sl"},{w:"TRUE",blend:"tr"},
+  {w:"BLACK",blend:"bl"},{w:"CRISP",blend:"cr"},{w:"DRUM",blend:"dr"},
+  {w:"FREE",blend:"fr"},{w:"GRAND",blend:"gr"},{w:"PRESS",blend:"pr"},
+  {w:"SNACK",blend:"sn"},{w:"TWIN",blend:"tw"},{w:"CLEAR",blend:"cl"},
+  {w:"BRAVE",blend:"br"},{w:"SLOW",blend:"sl"},{w:"GREAT",blend:"gr"},
+  {w:"SPORT",blend:"sp"},{w:"BRIDGE",blend:"br"},{w:"CROSS",blend:"cr"},
+  {w:"FLOAT",blend:"fl"},{w:"GLOVE",blend:"gl"},{w:"PRICK",blend:"pr"},
+  {w:"SWING",blend:"sw"},{w:"TRAIL",blend:"tr"},{w:"BLAST",blend:"bl"},
+  {w:"CRIB",blend:"cr"},{w:"DRIFT",blend:"dr"},{w:"FRESH",blend:"fr"},
+  {w:"GRILL",blend:"gr"},{w:"PROUD",blend:"pr"},{w:"SWIM",blend:"sw"},
+  {w:"TRASH",blend:"tr"},{w:"CLIFF",blend:"cl"},{w:"BROOM",blend:"br"},
+  {w:"SLING",blend:"sl"},{w:"GRIN",blend:"gr"},{w:"SPEAK",blend:"sp"},
+  {w:"BRASS",blend:"br"},{w:"CRUST",blend:"cr"},{w:"FLASH",blend:"fl"},
+  {w:"GLIDE",blend:"gl"},{w:"PROOF",blend:"pr"},{w:"SWISH",blend:"sw"},
+  {w:"TRACK",blend:"tr"},{w:"BLINK",blend:"bl"},{w:"CROP",blend:"cr"},
+  {w:"DRIVE",blend:"dr"},{w:"FRONT",blend:"fr"},{w:"GRUNT",blend:"gr"},
+  {w:"PROWL",blend:"pr"},{w:"SWIRL",blend:"sw"},{w:"TREAT",blend:"tr"},
+  {w:"CLIMB",blend:"cl"},{w:"BRAND",blend:"br"},{w:"SLUMP",blend:"sl"},
+  {w:"GRIP",blend:"gr"}
+];
+
+function byBlend(list) {
+  const map = {};
+  for (const item of list) {
+    if (!map[item.blend]) map[item.blend] = [];
+    map[item.blend].push(item.w);
+  }
+  return map;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuestion(target, allWordList) {
+  const blendMap = byBlend(allWordList);
+  const sameBlend = blendMap[target.blend].filter(w => w !== target.w);
+  if (sameBlend.length === 0) return null;
+  const correct = shuffle(sameBlend)[0];
+  const otherBlends = Object.keys(blendMap).filter(b => b !== target.blend);
+  const distractors = [];
+  for (const b of shuffle(otherBlends)) {
+    if (distractors.length >= 3) break;
+    const pick = shuffle(blendMap[b])[0];
+    if (pick && pick !== target.w) distractors.push(pick);
+  }
+  const choices = shuffle([correct, ...distractors.slice(0,3)]);
+  return { target, correct, choices };
+}
+
+const letters = ['a','b','c','d'];
+let questions = [], currentQ = 0, scoreCorrect = 0, scoreWrong = 0, answered = false;
+
+function buildQuestionSet() {
+  const mode = document.getElementById('modeSelect').value;
+  const pool = mode === 'all' ? shuffle(allWords) : shuffle(allWords).slice(0, parseInt(mode));
+  questions = pool.map(t => buildQuestion(t, allWords)).filter(Boolean);
+}
+
+function updateScore() {
+  document.getElementById('scoreCorrect').textContent = scoreCorrect;
+  document.getElementById('scoreWrong').textContent = scoreWrong;
+  const left = questions.length - currentQ;
+  document.getElementById('scoreLeft').textContent = left >= 0 ? left : 0;
+}
+
+function showQuestion() {
+  if (currentQ >= questions.length) { showResult(); return; }
+  answered = false;
+  const q = questions[currentQ];
+  const pct = (currentQ / questions.length * 100).toFixed(0);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('qLabel').textContent = `Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('targetWord').textContent = q.target.w;
+  document.getElementById('targetSound').textContent = `Beginning blend: ${q.target.blend}-`;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').style.display = 'none';
+  const area = document.getElementById('choicesArea');
+  area.innerHTML = '';
+  q.choices.forEach((word, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${letters[i]})</span>${word}`;
+    btn.onclick = () => selectAnswer(word, btn);
+    area.appendChild(btn);
+  });
+  updateScore();
+}
+
+function selectAnswer(word, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+  if (word === q.correct) {
+    btn.classList.add('correct');
+    document.getElementById('feedback').textContent = '🌟 Great job! That\'s right!';
+    document.getElementById('feedback').className = 'feedback correct';
+    scoreCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice-btn').forEach(b => {
+      if (b.textContent.replace(/^[abcd\)]/,'').trim() === q.correct) b.classList.add('correct');
+    });
+    document.getElementById('feedback').textContent = `❌ The answer was ${q.correct} — same ${q.target.blend}- sound!`;
+    document.getElementById('feedback').className = 'feedback wrong';
+    scoreWrong++;
+  }
+  updateScore();
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() { currentQ++; showQuestion(); }
+
+function showResult() {
+  const total = questions.length;
+  const pct = Math.round(scoreCorrect/total*100);
+  const emoji = pct>=90?'🏆':pct>=70?'⭐':pct>=50?'💪':'🐣';
+  const msg   = pct>=90?'Outstanding!':pct>=70?'Great Work!':pct>=50?'Keep Practicing!':'Let\'s Try Again!';
+  document.getElementById('quizArea').innerHTML = `
+    <div class="result-screen">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${msg}</div>
+      <div class="result-score">You got <strong>${scoreCorrect} out of ${total}</strong> correct (${pct}%)</div>
+      <button class="btn btn-primary" onclick="resetQuiz()">🔄 Play Again</button>
+    </div>`;
+  document.getElementById('scoreLeft').textContent = '0';
+}
+
+function resetQuiz() {
+  currentQ = 0; scoreCorrect = 0; scoreWrong = 0;
+  document.getElementById('quizArea').innerHTML = `
+    <div class="quiz-card" id="quizCard">
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div class="question-label" id="qLabel">Question 1</div>
+      <div class="target-word-box">
+        <div class="target-prompt">Find the word with the same <strong>beginning sound</strong> as:</div>
+        <div class="target-word" id="targetWord">FROG</div>
+        <div class="target-sound" id="targetSound">Beginning blend: fr-</div>
+      </div>
+      <div class="hint-box">🎤 Teacher says the word out loud, then reads the choices!</div>
+      <div class="choices" id="choicesArea"></div>
+      <div class="feedback" id="feedback"></div>
+      <div style="text-align:center">
+        <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+      </div>
+    </div>`;
+  buildQuestionSet();
+  updateScore();
+  showQuestion();
+}
+
+buildQuestionSet();
+showQuestion();
+</script>
+</body>
+</html>
